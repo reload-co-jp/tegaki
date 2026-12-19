@@ -171,6 +171,13 @@ export const deleteSelection = () => {
   })
 }
 
+/** 現在ページのストロークを全削除 (Undo 可能) */
+export const clearPage = () => {
+  const p = currentPage()
+  if (!p) return
+  commit({ pageId: p.id, removed: pageStrokes(p.id), added: [] })
+}
+
 // ---- ノート管理 ----
 
 export const loadNotes = async () => {
