@@ -1,5 +1,6 @@
 allowBuilds:
   sharp: true
+  core-js: false
 minimumReleaseAgeExclude:
   - "@types/node@25.9.3 || 26.1.0"
   - "@next/env@16.2.10"

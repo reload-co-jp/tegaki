@@ -2,7 +2,7 @@
 
 const nextConfig = {
   output: "export",
-  basePath: process.env.NODE_ENV === "production" ? "/page" : "",
+  // tegaki.reload.co.jp (カスタムドメイン) 直下で配信するため basePath なし
   trailingSlash: true,
   images: {
     unoptimized: true,
