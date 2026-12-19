@@ -17,6 +17,12 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "browserslist": [
+    "chrome >= 111",
+    "firefox >= 111",
+    "safari >= 15",
+    "ios_saf >= 15"
+  ],
   "packageManager": "pnpm@12.21.0",
   "dependencies": {
     "fflate": "^0.8.4",
