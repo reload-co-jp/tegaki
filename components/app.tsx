@@ -39,9 +39,14 @@ export const App: FC = () => {
       closeNote().then(loadNotes)
       return
     }
-    openNote(noteId).then((ok) => {
-      if (!ok) location.hash = ""
-    })
+    openNote(noteId)
+      .catch((e) => {
+        console.error(e)
+        return false
+      })
+      .then((ok) => {
+        if (!ok) location.hash = ""
+      })
   }, [noteId])
 
   if (!noteId)

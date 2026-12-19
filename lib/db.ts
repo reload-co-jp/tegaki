@@ -24,12 +24,29 @@ const open = () =>
   (dbPromise ??= new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, VERSION)
     req.onupgradeneeded = (e) => upgrade(req.result, e.oldVersion)
-    req.onsuccess = () => resolve(req.result)
+    req.onsuccess = () => {
+      req.result.onclose = () => (dbPromise = null)
+      resolve(req.result)
+    }
     req.onerror = () => {
       dbPromise = null
       reject(req.error)
     }
   }))
+
+const transaction = async (
+  stores: StoreName | StoreName[],
+  mode: IDBTransactionMode = "readonly"
+) => {
+  try {
+    return (await open()).transaction(stores, mode)
+  } catch (e) {
+    // iOS Safari はバックグラウンド復帰後に接続が無言で切れる (InvalidStateError)。開き直して1回だけ再試行
+    if ((e as DOMException).name !== "InvalidStateError") throw e
+    dbPromise = null
+    return (await open()).transaction(stores, mode)
+  }
+}
 
 const done = <T>(req: IDBRequest<T>) =>
   new Promise<T>((resolve, reject) => {
@@ -42,7 +59,7 @@ export const write = async (
   stores: StoreName[],
   fn: (s: Record<StoreName, IDBObjectStore>) => void
 ) => {
-  const tx = (await open()).transaction(stores, "readwrite")
+  const tx = await transaction(stores, "readwrite")
   const s = Object.fromEntries(stores.map((n) => [n, tx.objectStore(n)]))
   fn(s as Record<StoreName, IDBObjectStore>)
   await new Promise<void>((resolve, reject) => {
@@ -52,22 +69,16 @@ export const write = async (
 }
 
 export const getAllNotes = async () =>
-  done<Note[]>(
-    (await open()).transaction("notes").objectStore("notes").getAll()
-  )
+  done<Note[]>((await transaction("notes")).objectStore("notes").getAll())
 
 export const getNote = async (id: string) =>
   done<Note | undefined>(
-    (await open()).transaction("notes").objectStore("notes").get(id)
+    (await transaction("notes")).objectStore("notes").get(id)
   )
 
 const byNote = async <T>(store: StoreName, noteId: string) =>
   done<T[]>(
-    (await open())
-      .transaction(store)
-      .objectStore(store)
-      .index("noteId")
-      .getAll(noteId)
+    (await transaction(store)).objectStore(store).index("noteId").getAll(noteId)
   )
 
 export const getNoteData = async (noteId: string) => ({
