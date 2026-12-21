@@ -13,6 +13,7 @@ import {
 } from "@/lib/export"
 import {
   addPage,
+  clearPage,
   currentPage,
   deleteSelection,
   flush,
@@ -481,6 +482,15 @@ export const Editor: FC<{ onClose: () => void }> = ({ onClose }) => {
             </option>
           ))}
         </select>
+        <button
+          style={button}
+          onClick={() => {
+            if (confirm(`${pageIndex + 1}ページ目の内容を全て消去しますか？`))
+              clearPage()
+          }}
+        >
+          全消去
+        </button>
         <button
           style={button}
           disabled={pages.length <= 1}
